@@ -27,15 +27,20 @@ def sender_id(update):
     return user_id
 
 
-def webhook_status(header_value, update, settings):
-    """Return 403 for a bad secret, and 200 for every checked update.
+def save_note(update):
+    """Accept the allowed user's message. Writes no file yet."""
 
-    A sender who is not the allowed user still gets 200. Telegram
-    retries a delivery when the status is not 200, and a stranger
-    must not cause those retries. This step writes no file either way.
+
+def webhook_status(header_value, update, settings):
+    """Return 403 for a bad secret, and 200 after the sender is checked.
+
+    A stranger gets 200 and save_note is not called, so that message
+    is not saved. The allowed user also gets 200, and save_note runs
+    for that user only. Telegram retries when the status is not 200.
     """
     if not secret_matches(header_value, settings.telegram_webhook_secret):
         return 403
     if sender_id(update) != settings.telegram_allowed_user_id:
         return 200
+    save_note(update)
     return 200
