@@ -10,6 +10,9 @@ from dataclasses import dataclass
 # next space or line break.
 URL_PATTERN = re.compile(r"https?://\S+")
 
+# Marks that often end a sentence or close a bracket right after a URL.
+TRAILING_PUNCTUATION = ".,)!?;:]"
+
 
 @dataclass(frozen=True)
 class ParsedMessage:
@@ -22,7 +25,8 @@ class ParsedMessage:
 def parse_text(text):
     """Return the text without its first URL, and that URL.
 
-    url is None when the text has no http or https URL.
+    url is None when the text has no http or https URL. Punctuation
+    stuck to the end of the URL is dropped.
     """
     match = URL_PATTERN.search(text)
     if match is None:
@@ -31,7 +35,8 @@ def parse_text(text):
     before = text[: match.start()].strip()
     after = text[match.end() :].strip()
     comment = f"{before} {after}".strip()
-    return ParsedMessage(text=comment, url=match.group())
+    url = match.group().rstrip(TRAILING_PUNCTUATION)
+    return ParsedMessage(text=comment, url=url)
 
 
 def parse_message(message):
