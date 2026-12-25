@@ -3,7 +3,13 @@
 import httpx
 import pytest
 
-from knowledge_engine.arxiv import ArxivPaper, abstract_url, fetch_paper
+from knowledge_engine.arxiv import (
+    MAX_BYTES,
+    ArxivPaper,
+    abstract_url,
+    download,
+    fetch_paper,
+)
 
 ABS_URL = "https://arxiv.org/abs/2301.12345"
 
@@ -90,3 +96,8 @@ def test_network_error_returns_none():
 
 def test_page_without_title_returns_none():
     assert fetch_paper(ABS_URL, fake_transport(200, "<p>empty</p>")) is None
+
+
+def test_download_stops_at_max_bytes():
+    html = download(ABS_URL, fake_transport(200, "x" * (MAX_BYTES * 3)))
+    assert len(html) == MAX_BYTES
