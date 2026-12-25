@@ -18,6 +18,19 @@ def make_slug(title):
     return "-".join(words[:MAX_SLUG_WORDS])
 
 
+def yaml_string(value):
+    """Write value as a double-quoted YAML string, like "inbox".
+
+    Quotes stop characters such as ": " or " #" from breaking the YAML.
+    Inside the quotes, a backslash or a double quote needs a backslash
+    in front of it. Backslashes go first, so the new ones are not doubled.
+    """
+    # In Python source, "\\" is one backslash and "\\\\" is two.
+    value = value.replace("\\", "\\\\")
+    value = value.replace('"', '\\"')
+    return f'"{value}"'
+
+
 def note_path(title, created):
     """Return the note's path in the vault, like 00-inbox/2026-01-15-my-note.md.
 
@@ -38,8 +51,8 @@ def note_markdown(title, text, url, created):
 
     lines = [
         "---",
-        "type: inbox",
-        f"source: {source}",
+        'type: "inbox"',
+        f"source: {yaml_string(source)}",
         "tags: []",
         f"created: {created.isoformat()}",
         "---",
