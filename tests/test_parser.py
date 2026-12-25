@@ -55,3 +55,16 @@ def test_parse_message_without_text():
     """A photo message has no "text" field."""
     message = {"message_id": 11, "photo": []}
     assert parse_message(message) == ParsedMessage(text="", url=None)
+
+
+def test_trailing_period_is_not_part_of_the_url():
+    result = parse_text("see https://example.com.")
+    assert result == ParsedMessage(text="see", url="https://example.com")
+
+
+def test_closing_bracket_is_not_part_of_the_url():
+    assert parse_text("(https://example.com/a)").url == "https://example.com/a"
+
+
+def test_several_trailing_marks_are_removed():
+    assert parse_text("Wow https://example.com/b?!").url == "https://example.com/b"
