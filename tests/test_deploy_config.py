@@ -10,8 +10,9 @@ def test_dockerfile_runs_uvicorn_on_the_fly_port():
     dockerfile = (REPO_ROOT / "Dockerfile").read_text()
     assert "FROM python:3.12-slim" in dockerfile
     # Shell form (no square brackets), so the shell fills in ${PORT:-8080}.
+    # exec makes uvicorn replace the shell, so uvicorn gets Fly's stop signal.
     expected = (
-        "CMD uvicorn knowledge_engine.app:app --host 0.0.0.0 --port ${PORT:-8080}"
+        "CMD exec uvicorn knowledge_engine.app:app --host 0.0.0.0 --port ${PORT:-8080}"
     )
     assert expected in dockerfile
 
