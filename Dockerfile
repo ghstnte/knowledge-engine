@@ -16,4 +16,5 @@ RUN pip install --no-cache-dir .
 EXPOSE 8080
 
 # Shell form (no square brackets): the shell swaps ${PORT:-8080} for $PORT, or 8080 if PORT is unset.
-CMD uvicorn knowledge_engine.app:app --host 0.0.0.0 --port ${PORT:-8080}
+# exec makes uvicorn replace the shell, so uvicorn gets the stop signal from Fly.
+CMD exec uvicorn knowledge_engine.app:app --host 0.0.0.0 --port ${PORT:-8080}
